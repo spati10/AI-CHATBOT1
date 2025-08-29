@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="chat-container">
+    <header>AI-Powered Chatbot</header>
+    
+    <div id="chatBox"></div>
+    
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type a message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+  
+  <script>
+    async function sendMessage() {
+      let msg = document.getElementById("userInput").value;
+      if (!msg) return;
+      
+      document.getElementById("chatBox").innerHTML += `<p class="user"><b>You:</b> ${msg}</p>`;
+      document.getElementById("userInput").value = "";
+      
+      let res = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({"message": msg})
+      });
+      let data = await res.json();
+      
+      document.getElementById("chatBox").innerHTML += `<p class="bot"><b>Bot:</b> ${data.reply}</p>`;
+      document.getElementById("chatBox").scrollTop = document.getElementById("chatBox").scrollHeight;
+    }
+  </script>
+</body>
+</html>
